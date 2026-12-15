@@ -29,13 +29,13 @@ def query_tool(db_path, name):
     if name not in QUERIES:
         raise ValueError("Unknown tool")
     uri=Path(db_path).resolve().as_uri()+"?mode=ro"
-    with sqlite3.connect(uri,uri=True) as db:
+    db=sqlite3.connect(uri,uri=True)
+    try:
         db.row_factory=sqlite3.Row
         db.execute("PRAGMA query_only=ON")
-        try:
-            return [dict(row) for row in db.execute(QUERIES[name])]
-        finally:
-            db.close()
+        return [dict(row) for row in db.execute(QUERIES[name])]
+    finally:
+        db.close()
 
 def route(question):
     q=question.lower()
