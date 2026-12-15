@@ -61,3 +61,17 @@ Configuration: configs/orders.json. SQLite stores raw payloads, quarantine, curr
 Optional orchestration: install Prefect with `pip install prefect`, then run `python orchestration/flow.py 2`. Retries are bounded; permanent errors still fail. Use the same database path for successive batches.
 
 This local reference is separate from the Phase 1 Databricks notebook. Porting the batch ledger and SCD2 logic to Delta, cloud execution, lineage and AI integration remain pending. The local gold view sums all accepted orders, not just paid orders.
+
+## Phase 3 — governed AI assistant
+
+```bash
+python aether_incremental.py --batch 0
+pip install -r requirements-ai.txt
+python -m streamlit run ai/app.py
+```
+
+Ask "revenue by market", "data quality", "quarantine reasons" or "how to retry a batch". The assistant routes to fixed read-only SQL templates or retrieves runbook sections. Evidence is always displayed. Optional Ollama summaries require a running local Ollama server and `ollama pull qwen2.5:3b`. Model summaries are not independently verified.
+
+The default retrieval is lexical. Optional semantic retrieval uses Sentence Transformers and in-memory Qdrant; pass SemanticRetriever() as the retriever to answer or build_graph. The optional LangGraph wrapper executes one bounded node, not an autonomous multi-step agent. Model downloads require connectivity. Core tests use no external services.
+
+Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite connection, bounded result sizes. This is not a production authorization system. The keyword router is limited, retrieval relevance is imperfect, and prompt injection resistance is not guaranteed. MCP, MLflow evaluation, Databricks/Fabric AI connectivity and optional dependency integration testing remain pending.
