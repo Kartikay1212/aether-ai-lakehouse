@@ -35,3 +35,7 @@ User screenshot confirms `Executed batch: 1` and ledger rows for batches 0 and 1
 ## Batch 1 replay validation
 
 User-provided screenshot after instructed replay shows 1980 total Silver orders and 1980 distinct order IDs, zero duplicate IDs. Gold market results: US 660 orders / 395940 cents; India 660 / 396303; UK 660 / 395667. Total 1187910 cents. This supports Silver order-count idempotency; full table equality and post-replay ledger verification are not shown. SCD2 validation pending. Screenshot not published.
+
+## SCD2 and post-replay ledger validation
+
+Screenshot observed December 16, 2026: 1980 history records, 990 current (valid_to NULL), 990 historical. Customer 2 UK to US, customer 3 US to India, customer 4 India to UK; each prior interval [0,1), current interval [1,NULL). Ledger remains exactly two rows (batch IDs 0 and 1), each 1011 raw, 990 accepted, 11 rejected, 10 duplicates. Aggregate counts and sampled intervals verified; exhaustive per-customer interval checks and full table equality not yet tested. Temporary hardcoded batch selection remains a deployment limitation. Screenshot not published.
