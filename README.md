@@ -4,6 +4,20 @@
 
 A portfolio project exploring reliable data pipelines and governed AI access to enterprise data. All data is synthetic.
 
+## Quickstart
+
+```bash
+git clone https://github.com/Kartikay1212/aether-ai-lakehouse.git
+cd aether-ai-lakehouse
+python aether_incremental.py --batch 0
+python aether_incremental.py --batch 1
+python -m unittest discover -s tests -v
+python evaluation.py
+python benchmark.py
+```
+
+See [demo and cloud acceptance checklist](docs/DEMO.md). [Verified Phase 5 CI run](https://github.com/Kartikay1212/aether-ai-lakehouse/actions/runs/49635835059) passed the 13 core tests and published benchmark and evaluation artifacts. Phase 6 adds container health-check CI; see the latest Actions run for its status.
+
 ## Architecture
 
 ```mermaid
