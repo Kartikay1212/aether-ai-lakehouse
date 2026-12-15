@@ -75,3 +75,10 @@ Ask "revenue by market", "data quality", "quarantine reasons" or "how to retry a
 The default retrieval is lexical. Optional semantic retrieval uses Sentence Transformers and in-memory Qdrant; pass SemanticRetriever() as the retriever to answer or build_graph. The optional LangGraph wrapper executes one bounded node, not an autonomous multi-step agent. Model downloads require connectivity. Core tests use no external services.
 
 Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite connection, bounded result sizes. This is not a production authorization system. The keyword router is limited, retrieval relevance is imperfect, and prompt injection resistance is not guaranteed. MCP, MLflow evaluation, Databricks/Fabric AI connectivity and optional dependency integration testing remain pending.
+
+## Phase 4 — cloud notebooks
+
+- Databricks: import databricks/02_incremental.py and run batches 0, 1, then 1 again in a writable catalog. Inspect aether_incremental.ledger, silver_orders, customer_history and gold_market.
+- Fabric: follow [deployment instructions](fabric/README.md) and use the supplied DAX measures.
+- Databricks uses deterministic per-table MERGE operations and a final ledger write. This is not a multi-table atomic transaction. Retry the same batch after failure before advancing; run with one writer only. The notebook does not enforce that operational rule, detect changed generator content, or support late backfills. Gold and history are rebuilt.
+- Fabric and Databricks are independent synthetic demos; automated cross-cloud synchronization and cloud AI connectivity remain pending. Neither notebook has been executed in a cloud workspace.
