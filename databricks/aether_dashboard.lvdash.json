@@ -1,0 +1,515 @@
+{
+  "datasets": [
+    {
+      "name": "ledger",
+      "displayName": "Batch quality",
+      "queryLines": [
+        "SELECT batch_id,raw_rows,accepted,rejected,duplicates FROM workspace.aether_incremental.ledger ORDER BY batch_id"
+      ]
+    },
+    {
+      "name": "kpis",
+      "displayName": "Pipeline totals",
+      "queryLines": [
+        "SELECT sum(raw_rows) AS raw_records,sum(accepted) AS accepted_orders,round(100.0*sum(accepted)/nullif(sum(raw_rows),0),2) AS acceptance_pct,count(*) AS batches FROM workspace.aether_incremental.ledger"
+      ]
+    },
+    {
+      "name": "market",
+      "displayName": "Market performance",
+      "queryLines": [
+        "SELECT market,orders,revenue_cents FROM workspace.aether_incremental.gold_market"
+      ]
+    },
+    {
+      "name": "history",
+      "displayName": "Customer history",
+      "queryLines": [
+        "SELECT CASE WHEN valid_to IS NULL THEN 'Current' ELSE 'Historical' END AS record_type,count(*) AS records FROM workspace.aether_incremental.customer_history GROUP BY 1"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "d67e6a95",
+      "displayName": "Lakehouse overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "raw_records",
+                      "expression": "`raw_records`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "raw_records"
+                }
+              },
+              "frame": {
+                "title": "Raw records",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "accepted_orders",
+                      "expression": "`accepted_orders`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "accepted_orders"
+                }
+              },
+              "frame": {
+                "title": "Accepted orders",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "acceptance_pct",
+                      "expression": "`acceptance_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "acceptance_pct"
+                }
+              },
+              "frame": {
+                "title": "Acceptance (%)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis",
+                  "fields": [
+                    {
+                      "name": "batches",
+                      "expression": "`batches`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "batches"
+                }
+              },
+              "frame": {
+                "title": "Processed batches",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "batch",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "accepted",
+                      "expression": "`accepted`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "accepted",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Accepted orders by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "market",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "revenue_cents",
+                      "expression": "`revenue_cents`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "market",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "revenue_cents",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Revenue by market (cents)",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "reject",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "rejected",
+                      "expression": "`rejected`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "rejected",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Rejected records by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "dupes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "duplicates",
+                      "expression": "`duplicates`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "duplicates",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Duplicates by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "history",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "history",
+                  "fields": [
+                    {
+                      "name": "record_type",
+                      "expression": "`record_type`"
+                    },
+                    {
+                      "name": "records",
+                      "expression": "`records`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "record_type",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "records",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "SCD2 record distribution",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "market",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "expression": "`market`"
+                    },
+                    {
+                      "name": "orders",
+                      "expression": "`orders`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "market",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "orders",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Orders by market",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
