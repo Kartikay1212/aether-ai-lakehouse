@@ -13,4 +13,17 @@ Reconciliation: 9900 + 102 + 102 = 10104. Gold output displayed order_date, mark
 
 Unity Catalog confirmed five tables in `workspace.aether`: bronze_orders, silver_orders, gold_daily_revenue, quarantine_orders, quality_latest.
 
-These are transcribed observations from screenshots, not independent automated cloud tests. Incremental notebook execution remains pending. Original screenshots are not published here to protect account identifiers; sanitized images can be uploaded separately.
+These are transcribed observations from screenshots, not independent automated cloud tests. Incremental notebook initial execution observed; replay and history validation remain pending. Original screenshots are not published here to protect account identifiers; sanitized images can be uploaded separately.
+
+## Incremental initial run (batch 0 expected)
+
+Screenshot shows successful `02_incremental` execution, displayed runtime 32.175 seconds, and gold results:
+
+| Market | Orders | Revenue cents |
+|---|---:|---:|
+| UK | 330 | 197652 |
+| US | 330 | 198288 |
+| India | 330 | 198015 |
+| Total | 990 | 593955 |
+
+Batch parameter is not visible in screenshot; results match expected batch 0. Ledger and SCD2 checks pending.
