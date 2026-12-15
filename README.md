@@ -82,3 +82,22 @@ Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite con
 - Fabric: follow [deployment instructions](fabric/README.md) and use the supplied DAX measures.
 - Databricks uses deterministic per-table MERGE operations and a final ledger write. This is not a multi-table atomic transaction. Retry the same batch after failure before advancing; run with one writer only. The notebook does not enforce that operational rule, detect changed generator content, or support late backfills. Gold and history are rebuilt.
 - Fabric and Databricks are independent synthetic demos; automated cross-cloud synchronization and cloud AI connectivity remain pending. Neither notebook has been executed in a cloud workspace.
+
+## Phase 5 — reproducible portfolio demo
+
+Run from repository root with Python 3.11:
+
+```bash
+python -m unittest discover -s tests -v
+python evaluation.py
+python benchmark.py --size 10000 --batches 3
+```
+
+CI publishes JSON evaluation and benchmark artifacts. The seven hand-authored evaluation cases measure routing and evidence correctness, not generalization, generated answer factuality or LLM accuracy. Benchmark measures local SQLite ingestion, including generation and transaction time; it is not a Spark performance benchmark.
+
+Optional operations: install requirements-ops.txt, run `python evaluation.py --mlflow` for local experiment tracking or `python -m ai.mcp_server` for a local stdio MCP server. The server exposes fixed analytics and runbook search only. These optional integrations require separate runtime validation.
+
+Docker demo: `docker build -t aether .` then `docker run --rm -p 127.0.0.1:8501:8501 aether`. Open localhost:8501. The image seeds two synthetic batches and runs as a non-root user. Docker build is not yet verified; local Ollama is not available inside this container by default.
+
+### Portfolio summary
+AETHER is a synthetic-data engineering prototype with PySpark/Delta cloud notebooks, transactional local incremental ingestion, SCD2, quality reconciliation, read-only analytics and document retrieval. GitHub Actions exercises the local core. It is not a deployed production system. Cloud execution, cross-cloud sync, full AI integration, dependency integration testing and authentication remain outstanding.
