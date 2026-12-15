@@ -1,0 +1,11 @@
+{
+  "source": "synthetic_orders",
+  "batch_size": 1000,
+  "invalid_every": 101,
+  "duplicate_every": 97,
+  "markets": [
+    "India",
+    "UK",
+    "US"
+  ]
+}
