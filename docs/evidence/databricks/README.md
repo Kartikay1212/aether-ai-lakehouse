@@ -27,3 +27,7 @@ Screenshot shows successful `02_incremental` execution, displayed runtime 32.175
 | Total | 990 | 593955 |
 
 Batch parameter is not visible in screenshot; results match expected batch 0. Ledger and SCD2 checks pending.
+
+## Batch 1 cloud validation
+
+User screenshot confirms `Executed batch: 1` and ledger rows for batches 0 and 1, each with 1011 raw, 990 accepted, 11 rejected and 10 duplicates. Totals: 2022 raw, 1980 accepted, 22 rejected, 20 duplicates. Batch selection was temporarily hardcoded to bypass widget configuration. Silver uniqueness, batch 1 replay and SCD2 validation remain pending.
