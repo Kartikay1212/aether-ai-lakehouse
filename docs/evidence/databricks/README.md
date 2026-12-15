@@ -31,3 +31,7 @@ Batch parameter is not visible in screenshot; results match expected batch 0. Le
 ## Batch 1 cloud validation
 
 User screenshot confirms `Executed batch: 1` and ledger rows for batches 0 and 1, each with 1011 raw, 990 accepted, 11 rejected and 10 duplicates. Totals: 2022 raw, 1980 accepted, 22 rejected, 20 duplicates. Batch selection was temporarily hardcoded to bypass widget configuration. Silver uniqueness, batch 1 replay and SCD2 validation remain pending.
+
+## Batch 1 replay validation
+
+User-provided screenshot after instructed replay shows 1980 total Silver orders and 1980 distinct order IDs, zero duplicate IDs. Gold market results: US 660 orders / 395940 cents; India 660 / 396303; UK 660 / 395667. Total 1187910 cents. This supports Silver order-count idempotency; full table equality and post-replay ledger verification are not shown. SCD2 validation pending. Screenshot not published.
