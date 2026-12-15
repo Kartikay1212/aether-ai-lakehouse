@@ -39,3 +39,7 @@ User-provided screenshot after instructed replay shows 1980 total Silver orders 
 ## SCD2 and post-replay ledger validation
 
 Screenshot observed December 16, 2026: 1980 history records, 990 current (valid_to NULL), 990 historical. Customer 2 UK to US, customer 3 US to India, customer 4 India to UK; each prior interval [0,1), current interval [1,NULL). Ledger remains exactly two rows (batch IDs 0 and 1), each 1011 raw, 990 accepted, 11 rejected, 10 duplicates. Aggregate counts and sampled intervals verified; exhaustive per-customer interval checks and full table equality not yet tested. Temporary hardcoded batch selection remains a deployment limitation. Screenshot not published.
+
+## Databricks Jobs orchestration
+
+User screenshot on December 16, 2026 shows AETHER_Incremental_Pipeline, task incremental_ingestion, one successful manually triggered run, duration 1m 4s. Batch 2 output and ledger verification pending. Recurring scheduling not verified. Screenshot not published.
