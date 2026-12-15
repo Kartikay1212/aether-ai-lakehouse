@@ -44,3 +44,20 @@ Bronze is a replaceable snapshot, not immutable history. Silver merges by order 
 - Orchestration, data lineage and failure recovery.
 - Governed SQL tools, document retrieval, agentic AI and evaluation.
 - Microsoft Fabric integration, semantic model and measured benchmarks.
+
+## Phase 2 — transactional incremental reference
+
+Run locally with Python 3.11 (standard library only):
+
+```bash
+python aether_incremental.py --batch 0
+python aether_incremental.py --batch 1
+python aether_incremental.py --batch 1
+python -m unittest discover -s tests -v
+```
+
+Configuration: configs/orders.json. SQLite stores raw payloads, quarantine, current orders, SCD2 customer market history, batch digests and a gold market view. Batch IDs are monotonically increasing; identical replays are no-ops and changed payloads under the same ID are rejected. A single transaction rolls back all writes on failure. SCD2 validity is expressed in batch IDs with exclusive end bounds. Late batches require a rebuild; no event-time backfill is implemented.
+
+Optional orchestration: install Prefect with `pip install prefect`, then run `python orchestration/flow.py 2`. Retries are bounded; permanent errors still fail. Use the same database path for successive batches.
+
+This local reference is separate from the Phase 1 Databricks notebook. Porting the batch ledger and SCD2 logic to Delta, cloud execution, lineage and AI integration remain pending. The local gold view sums all accepted orders, not just paid orders.
