@@ -1,0 +1,4 @@
+streamlit>=1.40,<2
+langgraph>=0.2,<2
+sentence-transformers>=3,<6
+qdrant-client>=1.12,<2
