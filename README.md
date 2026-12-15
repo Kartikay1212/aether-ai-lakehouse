@@ -2,7 +2,36 @@
 
 ![CI](https://github.com/Kartikay1212/aether-ai-lakehouse/actions/workflows/ci.yml/badge.svg)
 
-A portfolio project exploring reliable data pipelines and governed AI access to enterprise data. All data is synthetic.
+AETHER is an AI-ready enterprise lakehouse prototype that turns unreliable raw business data into trusted analytics and evidence-backed AI answers. All data is synthetic.
+
+## Purpose and business problem
+
+Enterprises collect transactional data and operational documentation across multiple systems. Duplicate records, invalid values, inconsistent reporting, lost customer history and manual SQL analysis make it difficult to trust business metrics. Natural-language AI introduces another challenge: answers can be unsupported or inaccurate.
+
+AETHER demonstrates how a unified data engineering and AI platform can address these problems, from ingestion to governed consumption.
+
+## How AETHER solves the problem
+
+| Business problem | AETHER approach | Intended benefit |
+|---|---|---|
+| Raw, inconsistent data | Bronze/Silver/Gold architecture with PySpark and Delta Lake | Reliable, business-ready datasets |
+| Invalid or duplicate transactions | Validation, quarantine, deduplication and reconciliation | Traceable data quality |
+| Repeated ingestion and failures | Batch ledger, idempotent replay and bounded retries | Recoverable pipelines without duplicate processing |
+| Lost customer history | SCD Type 2 | Historical customer analysis |
+| Manual reporting | Gold aggregations and Databricks AI/BI dashboard | Accessible business metrics |
+| SQL barriers for business users | Databricks Genie and bounded local AI tools | Natural-language analytics |
+| Unsupported AI answers | Retrieved evidence, abstention and deterministic evaluation | More transparent answers |
+| Unsafe AI database access | Local SQL allowlist and read-only connections | Reduced risk of unauthorized writes |
+| Regression risk | GitHub Actions, automated tests and Docker health checks | Repeatable validation |
+
+### Example business use case
+
+A finance analyst wants revenue by market and the latest ingestion quality metrics. AETHER ingests synthetic transactions, validates and deduplicates records, maintains customer history, calculates Gold metrics and exposes those metrics through dashboards and AI tools. Retrieved evidence lets the analyst inspect the underlying results. The combined workflow is the target use case; individual components have been verified, while comprehensive live LLM evaluation remains pending.
+
+### Current verified status
+
+Databricks notebooks and an incremental workflow have executed successfully. Three incremental batches reconciled 3,033 raw records into 2,970 accepted, 33 rejected and 30 duplicates. Initial Genie validation matched six expected metrics in one request ([evidence](docs/genie-validation.md)). The dashboard has been created, but visual refinement remains pending. Local AI regression tests and Docker health checks passed in [CI](https://github.com/Kartikay1212/aether-ai-lakehouse/actions/runs/49670412347). Fabric deployment, live LLM factuality evaluation and production authorization are not yet verified.
+
 
 ## Quickstart
 
@@ -28,7 +57,7 @@ flowchart TD
  C --> E[Quarantine]
  D --> F[Gold daily revenue]
  C --> G[Quality metrics]
- F -. Planned .-> H[Governed AI agent]
+ F --> H[Databricks Genie analytics]
  F -. Planned .-> I[Microsoft Fabric]
 ```
 
@@ -50,7 +79,7 @@ Local smoke tests: `python -m unittest discover -s tests -v`.
 
 ## Limitations
 
-Bronze is a replaceable snapshot, not immutable history. Silver merges by order ID; absent keys are not deleted. Gold is rebuilt from Silver. The standalone Python generator is a separate local fixture. CI does not execute Spark. Cloud execution and performance are not yet verified.
+Bronze is a replaceable snapshot, not immutable history. Silver merges by order ID; absent keys are not deleted. Gold is rebuilt from Silver. The standalone Python generator is a separate local fixture. CI does not execute Spark. Databricks execution has since been verified; Spark performance is not benchmarked.
 
 ## Roadmap
 
@@ -74,7 +103,7 @@ Configuration: configs/orders.json. SQLite stores raw payloads, quarantine, curr
 
 Optional orchestration: install Prefect with `pip install prefect`, then run `python orchestration/flow.py 2`. Retries are bounded; permanent errors still fail. Use the same database path for successive batches.
 
-This local reference is separate from the Phase 1 Databricks notebook. Porting the batch ledger and SCD2 logic to Delta, cloud execution, lineage and AI integration remain pending. The local gold view sums all accepted orders, not just paid orders.
+This local reference is separate from the Phase 1 Databricks notebook. The batch ledger and SCD2 logic have since been ported to Delta and executed in Databricks. The local gold view sums all accepted orders, not just paid orders.
 
 ## Phase 3 — governed AI assistant
 
@@ -88,14 +117,14 @@ Ask "revenue by market", "data quality", "quarantine reasons" or "how to retry a
 
 The default retrieval is lexical. Optional semantic retrieval uses Sentence Transformers and in-memory Qdrant; pass SemanticRetriever() as the retriever to answer or build_graph. The optional LangGraph wrapper executes one bounded node, not an autonomous multi-step agent. Model downloads require connectivity. Core tests use no external services.
 
-Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite connection, bounded result sizes. This is not a production authorization system. The keyword router is limited, retrieval relevance is imperfect, and prompt injection resistance is not guaranteed. MCP, MLflow evaluation, Databricks/Fabric AI connectivity and optional dependency integration testing remain pending.
+Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite connection, bounded result sizes. This is not a production authorization system. The keyword router is limited, retrieval relevance is imperfect, and prompt injection resistance is not guaranteed. Optional local MCP and MLflow entry points exist; Databricks Genie connectivity has been validated separately. Fabric AI connectivity and optional dependency runtime validation remain pending.
 
 ## Phase 4 — cloud notebooks
 
 - Databricks: import databricks/02_incremental.py and run batches 0, 1, then 1 again in a writable catalog. Inspect aether_incremental.ledger, silver_orders, customer_history and gold_market.
 - Fabric: follow [deployment instructions](fabric/README.md) and use the supplied DAX measures.
 - Databricks uses deterministic per-table MERGE operations and a final ledger write. This is not a multi-table atomic transaction. Retry the same batch after failure before advancing; run with one writer only. The notebook does not enforce that operational rule, detect changed generator content, or support late backfills. Gold and history are rebuilt.
-- Fabric and Databricks are independent synthetic demos; automated cross-cloud synchronization and cloud AI connectivity remain pending. Neither notebook has been executed in a cloud workspace.
+- Fabric and Databricks are independent synthetic demos; automated cross-cloud synchronization and cloud AI connectivity remain pending. The Databricks notebook has been executed successfully; Fabric execution remains unverified.
 
 ## Phase 5 — reproducible portfolio demo
 
@@ -111,7 +140,7 @@ CI publishes JSON evaluation and benchmark artifacts. The seven hand-authored ev
 
 Optional operations: install requirements-ops.txt, run `python evaluation.py --mlflow` for local experiment tracking or `python -m ai.mcp_server` for a local stdio MCP server. The server exposes fixed analytics and runbook search only. These optional integrations require separate runtime validation.
 
-Docker demo: `docker build -t aether .` then `docker run --rm -p 127.0.0.1:8501:8501 aether`. Open localhost:8501. The image seeds two synthetic batches and runs as a non-root user. Docker build is not yet verified; local Ollama is not available inside this container by default.
+Docker demo: `docker build -t aether .` then `docker run --rm -p 127.0.0.1:8501:8501 aether`. Open localhost:8501. The image seeds two synthetic batches and runs as a non-root user. Docker build and health check have passed CI; local Ollama is not available inside this container by default.
 
 ### Portfolio summary
-AETHER is a synthetic-data engineering prototype with PySpark/Delta cloud notebooks, transactional local incremental ingestion, SCD2, quality reconciliation, read-only analytics and document retrieval. GitHub Actions exercises the local core. It is not a deployed production system. Cloud execution, cross-cloud sync, full AI integration, dependency integration testing and authentication remain outstanding.
+AETHER is a synthetic-data engineering prototype with PySpark/Delta cloud notebooks, transactional local incremental ingestion, SCD2, quality reconciliation, read-only analytics and document retrieval. GitHub Actions exercises the local core. It is not a deployed production system. Cross-cloud sync, full AI integration, optional dependency integration testing and production authentication remain outstanding.
