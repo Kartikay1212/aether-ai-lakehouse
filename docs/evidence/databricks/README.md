@@ -43,3 +43,7 @@ Screenshot observed December 16, 2026: 1980 history records, 990 current (valid_
 ## Databricks Jobs orchestration
 
 User screenshot on December 16, 2026 shows AETHER_Incremental_Pipeline, task incremental_ingestion, one successful manually triggered run, duration 1m 4s. Batch 2 output and ledger verification pending. Recurring scheduling not verified. Screenshot not published.
+
+## Orchestrated batch 2 validation
+
+User screenshot shows succeeded incremental_ingestion task, manually launched, task duration 1m 2s, lineage summary 5 upstream and 7 downstream tables. Ledger shows batches 0, 1, 2 each with 1011 raw, 990 accepted, 11 rejected, 10 duplicates. Totals 3033 raw, 2970 accepted, 33 rejected, 30 duplicates. History shows 990 current and 1980 historical records; sampled customers 2, 3, 4 have intervals [0,1), [1,2), [2,NULL). Silver distinct count after batch 2 is not visible. Recurring schedule and automatic batch advancement remain unverified. Screenshot not published.
