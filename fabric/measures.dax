@@ -1,0 +1,6 @@
+// Create measures individually in a semantic model containing these tables.
+Revenue = DIVIDE(SUM(aether_gold_market[revenue_cents]), 100)
+Orders = SUM(aether_gold_market[orders])
+Rejected Rows = SUM(aether_quality[rejected])
+Raw Rows = SUM(aether_quality[raw_rows])
+Rejection Rate = DIVIDE([Rejected Rows], [Raw Rows])
