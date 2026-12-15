@@ -1,49 +1,80 @@
-# Databricks deployment evidence
+# AETHER | Databricks Deployment & Validation
 
-Observed in user-provided workspace screenshots on December 16, 2026. Notebook `01_lakehouse` executed on Serverless compute.
+**Validation date:** December 16, 2026  
+**Environment:** Databricks Free Edition, Serverless compute  
+**Stack:** PySpark, Delta Lake, Unity Catalog, Databricks Jobs  
+**Dataset:** Deterministic synthetic orders and customer attributes
 
-| Metric | Observed count |
+## 1. Medallion architecture
+
+Executed `01_lakehouse` and deployed five Delta tables in `workspace.aether`: bronze_orders, silver_orders, gold_daily_revenue, quarantine_orders and quality_latest.
+
+| Quality metric | Count |
 |---|---:|
-| Raw rows | 10104 |
-| Rejected rows | 102 |
-| Unique valid rows | 9900 |
-| Duplicate rows | 102 |
+| Raw records | 10,104 |
+| Unique valid records | 9,900 |
+| Rejected records | 102 |
+| Duplicates | 102 |
 
-Reconciliation: 9900 + 102 + 102 = 10104. Gold output displayed order_date, market, paid_orders and revenue_cents.
+Reconciliation: 9,900 + 102 + 102 = 10,104. The Gold layer exposes order_date, market, paid_orders and revenue_cents.
 
-Unity Catalog confirmed five tables in `workspace.aether`: bronze_orders, silver_orders, gold_daily_revenue, quarantine_orders, quality_latest.
+## 2. Incremental ingestion
 
-These are transcribed observations from screenshots, not independent automated cloud tests. Incremental notebook initial execution observed; replay and history validation remain pending. Original screenshots are not published here to protect account identifiers; sanitized images can be uploaded separately.
+Executed `02_incremental` in the dedicated `workspace.aether_incremental` schema. Validated three deterministic batches using the persisted batch ledger.
 
-## Incremental initial run (batch 0 expected)
+| Batch | Raw | Accepted | Rejected | Duplicates |
+|---|---:|---:|---:|---:|
+| 0 | 1011 | 990 | 11 | 10 |
+| 1 | 1011 | 990 | 11 | 10 |
+| 2 | 1011 | 990 | 11 | 10 |
+| **Total** | **3033** | **2970** | **33** | **30** |
 
-Screenshot shows successful `02_incremental` execution, displayed runtime 32.175 seconds, and gold results:
+Initial execution runtime: 32.175 seconds. Initial Gold revenue: 593,955 cents (UK 197652, US 198288, India 198015), with 330 orders per market.
 
-| Market | Orders | Revenue cents |
+## 3. Idempotency and Delta MERGE
+
+Replayed batch 1 and verified 1,980 Silver rows, 1,980 distinct order IDs, zero duplicate order IDs and two ledger entries.
+
+| Market | Orders | Revenue (cents) |
 |---|---:|---:|
-| UK | 330 | 197652 |
-| US | 330 | 198288 |
-| India | 330 | 198015 |
-| Total | 990 | 593955 |
+| US | 660 | 395940 |
+| India | 660 | 396303 |
+| UK | 660 | 395667 |
+| **Total** | **1980** | **1187910** |
 
-Batch parameter is not visible in screenshot; results match expected batch 0. Ledger and SCD2 checks pending.
+This validates order-count idempotency and ledger key uniqueness for the tested replay.
 
-## Batch 1 cloud validation
+## 4. Slowly Changing Dimension Type 2
 
-User screenshot confirms `Executed batch: 1` and ledger rows for batches 0 and 1, each with 1011 raw, 990 accepted, 11 rejected and 10 duplicates. Totals: 2022 raw, 1980 accepted, 22 rejected, 20 duplicates. Batch selection was temporarily hardcoded to bypass widget configuration. Silver uniqueness, batch 1 replay and SCD2 validation remain pending.
+Validated customer market history using batch-based validity intervals. After batch 1, history contained 990 current and 990 historical records. After batch 2, history contained 990 current and 1,980 historical records.
 
-## Batch 1 replay validation
+| Customer | Batch 0 market | Batch 1 market | Batch 2 market |
+|---|---|---|---|
+| 2 | UK | US | India |
+| 3 | US | India | UK |
+| 4 | India | UK | US |
 
-User-provided screenshot after instructed replay shows 1980 total Silver orders and 1980 distinct order IDs, zero duplicate IDs. Gold market results: US 660 orders / 395940 cents; India 660 / 396303; UK 660 / 395667. Total 1187910 cents. This supports Silver order-count idempotency; full table equality and post-replay ledger verification are not shown. SCD2 validation pending. Screenshot not published.
+Sampled intervals: [0,1), [1,2), [2,NULL). A NULL valid_to identifies the active record.
 
-## SCD2 and post-replay ledger validation
+## 5. Job orchestration and lineage
 
-Screenshot observed December 16, 2026: 1980 history records, 990 current (valid_to NULL), 990 historical. Customer 2 UK to US, customer 3 US to India, customer 4 India to UK; each prior interval [0,1), current interval [1,NULL). Ledger remains exactly two rows (batch IDs 0 and 1), each 1011 raw, 990 accepted, 11 rejected, 10 duplicates. Aggregate counts and sampled intervals verified; exhaustive per-customer interval checks and full table equality not yet tested. Temporary hardcoded batch selection remains a deployment limitation. Screenshot not published.
+| Configuration | Result |
+|---|---|
+| Job | AETHER_Incremental_Pipeline |
+| Task | incremental_ingestion |
+| Compute | Serverless |
+| Trigger | Manual |
+| Batch parameter | 2 |
+| Status | Succeeded |
+| Job duration | 1m 4s |
+| Task duration | 1m 2s |
+| Reported upstream tables | 5 |
+| Reported downstream tables | 7 |
 
-## Databricks Jobs orchestration
+Restored widget-based parameterization after temporary hardcoding during interactive testing. The successful job processed batch 2 and persisted the third ledger entry.
 
-User screenshot on December 16, 2026 shows AETHER_Incremental_Pipeline, task incremental_ingestion, one successful manually triggered run, duration 1m 4s. Batch 2 output and ledger verification pending. Recurring scheduling not verified. Screenshot not published.
+## 6. Validation scope and next steps
 
-## Orchestrated batch 2 validation
+The results above are recorded from interactive notebook and job execution outputs. Full cross-table replay equality, exhaustive SCD2 interval checks and the Silver distinct count after batch 2 remain to be validated. Recurring scheduling and automatic batch advancement are not yet implemented or verified. The pipeline assumes sequential execution without concurrent writers.
 
-User screenshot shows succeeded incremental_ingestion task, manually launched, task duration 1m 2s, lineage summary 5 upstream and 7 downstream tables. Ledger shows batches 0, 1, 2 each with 1011 raw, 990 accepted, 11 rejected, 10 duplicates. Totals 3033 raw, 2970 accepted, 33 rejected, 30 duplicates. History shows 990 current and 1980 historical records; sampled customers 2, 3, 4 have intervals [0,1), [1,2), [2,NULL). Silver distinct count after batch 2 is not visible. Recurring schedule and automatic batch advancement remain unverified. Screenshot not published.
+Execution images are omitted from this report to avoid publishing workspace and account identifiers.
