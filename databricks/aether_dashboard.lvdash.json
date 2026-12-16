@@ -226,7 +226,7 @@
                 "x": {
                   "fieldName": "market",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -278,7 +278,7 @@
                 "x": {
                   "fieldName": "market",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -330,7 +330,7 @@
                 "x": {
                   "fieldName": "batch_id",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -389,7 +389,7 @@
                 "x": {
                   "fieldName": "batch_id",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -441,7 +441,7 @@
                 "x": {
                   "fieldName": "record_type",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -493,7 +493,7 @@
                 "x": {
                   "fieldName": "batch_id",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
@@ -545,7 +545,7 @@
                 "x": {
                   "fieldName": "batch_id",
                   "scale": {
-                    "type": "nominal"
+                    "type": "categorical"
                   }
                 },
                 "y": {
