@@ -27,12 +27,19 @@
       "queryLines": [
         "SELECT CASE WHEN valid_to IS NULL THEN 'Current' ELSE 'Historical' END AS record_type,count(*) AS records FROM workspace.aether_incremental.customer_history GROUP BY 1"
       ]
+    },
+    {
+      "name": "growth",
+      "displayName": "Cumulative ingestion",
+      "queryLines": [
+        "SELECT batch_id, sum(accepted) OVER (ORDER BY batch_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_accepted FROM workspace.aether_incremental.ledger"
+      ]
     }
   ],
   "pages": [
     {
       "name": "d67e6a95",
-      "displayName": "Lakehouse overview",
+      "displayName": "Business overview",
       "layout": [
         {
           "widget": {
@@ -192,58 +199,6 @@
         },
         {
           "widget": {
-            "name": "batch",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ledger",
-                  "fields": [
-                    {
-                      "name": "batch_id",
-                      "expression": "`batch_id`"
-                    },
-                    {
-                      "name": "accepted",
-                      "expression": "`accepted`"
-                    }
-                  ],
-                  "disaggregated": true
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "bar",
-              "encodings": {
-                "x": {
-                  "fieldName": "batch_id",
-                  "scale": {
-                    "type": "nominal"
-                  }
-                },
-                "y": {
-                  "fieldName": "accepted",
-                  "scale": {
-                    "type": "quantitative"
-                  }
-                }
-              },
-              "frame": {
-                "title": "Accepted orders by batch",
-                "showTitle": true
-              }
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 2,
-            "width": 6,
-            "height": 5
-          }
-        },
-        {
-          "widget": {
             "name": "revenue",
             "queries": [
               {
@@ -288,164 +243,8 @@
             }
           },
           "position": {
-            "x": 6,
+            "x": 0,
             "y": 2,
-            "width": 6,
-            "height": 5
-          }
-        },
-        {
-          "widget": {
-            "name": "reject",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ledger",
-                  "fields": [
-                    {
-                      "name": "batch_id",
-                      "expression": "`batch_id`"
-                    },
-                    {
-                      "name": "rejected",
-                      "expression": "`rejected`"
-                    }
-                  ],
-                  "disaggregated": true
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "bar",
-              "encodings": {
-                "x": {
-                  "fieldName": "batch_id",
-                  "scale": {
-                    "type": "nominal"
-                  }
-                },
-                "y": {
-                  "fieldName": "rejected",
-                  "scale": {
-                    "type": "quantitative"
-                  }
-                }
-              },
-              "frame": {
-                "title": "Rejected records by batch",
-                "showTitle": true
-              }
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 7,
-            "width": 6,
-            "height": 5
-          }
-        },
-        {
-          "widget": {
-            "name": "dupes",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "ledger",
-                  "fields": [
-                    {
-                      "name": "batch_id",
-                      "expression": "`batch_id`"
-                    },
-                    {
-                      "name": "duplicates",
-                      "expression": "`duplicates`"
-                    }
-                  ],
-                  "disaggregated": true
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "bar",
-              "encodings": {
-                "x": {
-                  "fieldName": "batch_id",
-                  "scale": {
-                    "type": "nominal"
-                  }
-                },
-                "y": {
-                  "fieldName": "duplicates",
-                  "scale": {
-                    "type": "quantitative"
-                  }
-                }
-              },
-              "frame": {
-                "title": "Duplicates by batch",
-                "showTitle": true
-              }
-            }
-          },
-          "position": {
-            "x": 6,
-            "y": 7,
-            "width": 6,
-            "height": 5
-          }
-        },
-        {
-          "widget": {
-            "name": "history",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "history",
-                  "fields": [
-                    {
-                      "name": "record_type",
-                      "expression": "`record_type`"
-                    },
-                    {
-                      "name": "records",
-                      "expression": "`records`"
-                    }
-                  ],
-                  "disaggregated": true
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "bar",
-              "encodings": {
-                "x": {
-                  "fieldName": "record_type",
-                  "scale": {
-                    "type": "nominal"
-                  }
-                },
-                "y": {
-                  "fieldName": "records",
-                  "scale": {
-                    "type": "quantitative"
-                  }
-                }
-              },
-              "frame": {
-                "title": "SCD2 record distribution",
-                "showTitle": true
-              }
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 12,
             "width": 6,
             "height": 5
           }
@@ -497,7 +296,274 @@
           },
           "position": {
             "x": 6,
-            "y": 12,
+            "y": 2,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "growth",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "growth",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "cumulative_accepted",
+                      "expression": "`cumulative_accepted`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "cumulative_accepted",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Cumulative accepted records",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "pipeline_observability",
+      "displayName": "Pipeline observability",
+      "layout": [
+        {
+          "widget": {
+            "name": "batch",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "accepted",
+                      "expression": "`accepted`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "accepted",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Accepted orders by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "history",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "history",
+                  "fields": [
+                    {
+                      "name": "record_type",
+                      "expression": "`record_type`"
+                    },
+                    {
+                      "name": "records",
+                      "expression": "`records`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "record_type",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "records",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "SCD2 record distribution",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "reject",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "rejected",
+                      "expression": "`rejected`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "rejected",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Rejected records by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "dupes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ledger",
+                  "fields": [
+                    {
+                      "name": "batch_id",
+                      "expression": "`batch_id`"
+                    },
+                    {
+                      "name": "duplicates",
+                      "expression": "`duplicates`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "batch_id",
+                  "scale": {
+                    "type": "nominal"
+                  }
+                },
+                "y": {
+                  "fieldName": "duplicates",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "title": "Duplicates by batch",
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
             "width": 6,
             "height": 5
           }
