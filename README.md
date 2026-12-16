@@ -148,6 +148,8 @@ The Docker image runs as a non-root user and seeds two local batches. CI builds 
 
 ## Phase 7 — Databricks workflow and dashboard
 
+[Open AETHER — Lakehouse Intelligence dashboard](https://dbc-c092c957-01b7.cloud.databricks.com/sql/dashboardsv3/01f1f8d901c5123d81502045978fee1f?o=7474647088771388) (Databricks workspace access required; draft dashboard).
+
 The incremental notebook ran successfully as a Databricks job. The dashboard separates business overview from pipeline observability and includes cumulative accepted records, market metrics and quality charts. Its [exported definition](databricks/aether_dashboard.lvdash.json) is version controlled. Both dashboard pages were visually checked in the workspace after correcting categorical axis encodings. The dashboard remains a draft.
 
 ## Phase 8 — Genie analytics
