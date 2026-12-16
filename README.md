@@ -30,7 +30,7 @@ A finance analyst wants revenue by market and the latest ingestion quality metri
 
 ### Current verified status
 
-The Databricks incremental workflow processed three synthetic batches: 3,033 raw records, 2,970 accepted, 33 rejected and 30 duplicates (97.92% acceptance). Each market contains 990 orders and 593,955 synthetic currency cents. The dashboard definition has two pages for business metrics and pipeline observability; visual confirmation remains pending. Fresh Genie SQL results are recorded in [live validation](docs/final-live-validation.md). [CI run #55](https://github.com/Kartikay1212/aether-ai-lakehouse/actions/runs/49796949219) passed all 23 tests, deterministic AI evaluation and Docker health checks.
+The Databricks incremental workflow processed three synthetic batches: 3,033 raw records, 2,970 accepted, 33 rejected and 30 duplicates (97.92% acceptance). Each market contains 990 orders and 593,955 synthetic currency cents. The dashboard definition has two pages for business metrics and pipeline observability; both pages were visually confirmed after correcting categorical axes. Fresh Genie SQL results are recorded in [live validation](docs/final-live-validation.md). [CI run #55](https://github.com/Kartikay1212/aether-ai-lakehouse/actions/runs/49796949219) passed all 23 tests, deterministic AI evaluation and Docker health checks.
 
 ## Quickstart
 
@@ -82,7 +82,7 @@ Bronze is a replaceable snapshot, not immutable history. Silver merges by order 
 
 ## Release scope and acceptance
 
-The release target is Databricks only. Incremental ingestion, batch ledger, SCD2 and bounded local AI are implemented; dashboard refinement and Genie regression are implemented and verified at the API/query level; visual confirmation and release handover remain pending. Microsoft Fabric is retained solely as an optional, unverified reference, not a release requirement. No cross-cloud deployment is planned.
+The release target is Databricks only. Incremental ingestion, batch ledger, SCD2 and bounded local AI are implemented; dashboard refinement and Genie regression are implemented and verified at the API/query level; visual confirmation is complete; release handover remains pending. Microsoft Fabric is retained solely as an optional, unverified reference, not a release requirement. No cross-cloud deployment is planned.
 
 ## Phase 2 — transactional incremental reference
 
@@ -148,7 +148,7 @@ The Docker image runs as a non-root user and seeds two local batches. CI builds 
 
 ## Phase 7 — Databricks workflow and dashboard
 
-The incremental notebook ran successfully as a Databricks job. The dashboard separates business overview from pipeline observability and includes cumulative accepted records, market metrics and quality charts. Its [exported definition](databricks/aether_dashboard.lvdash.json) is version controlled. Dashboard rendering has not been independently confirmed.
+The incremental notebook ran successfully as a Databricks job. The dashboard separates business overview from pipeline observability and includes cumulative accepted records, market metrics and quality charts. Its [exported definition](databricks/aether_dashboard.lvdash.json) is version controlled. Both dashboard pages were visually checked in the workspace after correcting categorical axis encodings. The dashboard remains a draft.
 
 ## Phase 8 — Genie analytics
 
