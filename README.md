@@ -58,7 +58,7 @@ flowchart TD
  D --> F[Gold daily revenue]
  C --> G[Quality metrics]
  F --> H[Databricks Genie analytics]
- F -. Planned .-> I[Microsoft Fabric]
+ F --> I[Databricks AI/BI dashboard]
 ```
 
 ## Phase 1: lakehouse foundation
@@ -81,12 +81,9 @@ Local smoke tests: `python -m unittest discover -s tests -v`.
 
 Bronze is a replaceable snapshot, not immutable history. Silver merges by order ID; absent keys are not deleted. Gold is rebuilt from Silver. The standalone Python generator is a separate local fixture. CI does not execute Spark. Databricks execution has since been verified; Spark performance is not benchmarked.
 
-## Roadmap
+## Release scope and acceptance
 
-- Metadata-driven incremental ingestion and batch ledger.
-- Orchestration, data lineage and failure recovery.
-- Governed SQL tools, document retrieval, agentic AI and evaluation.
-- Microsoft Fabric integration, semantic model and measured benchmarks.
+The release target is Databricks only. Incremental ingestion, batch ledger, SCD2 and bounded local AI are implemented; final dashboard refinement, Genie regression and handover verification remain pending. Microsoft Fabric is retained solely as an optional, unverified reference, not a release requirement. No cross-cloud deployment is planned.
 
 ## Phase 2 — transactional incremental reference
 
@@ -122,7 +119,7 @@ Security boundary: no arbitrary SQL, fixed query allowlist, read-only SQLite con
 ## Phase 4 — cloud notebooks
 
 - Databricks: import databricks/02_incremental.py and run batches 0, 1, then 1 again in a writable catalog. Inspect aether_incremental.ledger, silver_orders, customer_history and gold_market.
-- Fabric: follow [deployment instructions](fabric/README.md) and use the supplied DAX measures.
+- Optional, unverified reference only: [Fabric notes](fabric/README.md). Do not deploy as part of AETHER acceptance.
 - Databricks uses deterministic per-table MERGE operations and a final ledger write. This is not a multi-table atomic transaction. Retry the same batch after failure before advancing; run with one writer only. The notebook does not enforce that operational rule, detect changed generator content, or support late backfills. Gold and history are rebuilt.
 - Fabric and Databricks are independent synthetic demos; automated cross-cloud synchronization and cloud AI connectivity remain pending. The Databricks notebook has been executed successfully; Fabric execution remains unverified.
 
@@ -143,4 +140,4 @@ Optional operations: install requirements-ops.txt, run `python evaluation.py --m
 Docker demo: `docker build -t aether .` then `docker run --rm -p 127.0.0.1:8501:8501 aether`. Open localhost:8501. The image seeds two synthetic batches and runs as a non-root user. Docker build and health check have passed CI; local Ollama is not available inside this container by default.
 
 ### Portfolio summary
-AETHER is a synthetic-data engineering prototype with PySpark/Delta cloud notebooks, transactional local incremental ingestion, SCD2, quality reconciliation, read-only analytics and document retrieval. GitHub Actions exercises the local core. It is not a deployed production system. Cross-cloud sync, full AI integration, optional dependency integration testing and production authentication remain outstanding.
+AETHER is a synthetic-data engineering prototype with PySpark/Delta cloud notebooks, transactional local incremental ingestion, SCD2, quality reconciliation, read-only analytics and document retrieval. GitHub Actions exercises the local core. It is not a deployed production system. Cross-cloud sync and production authentication are outside this prototype's release scope. Optional dependency integrations remain unverified; final bounded AI and Databricks acceptance checks are pending.
